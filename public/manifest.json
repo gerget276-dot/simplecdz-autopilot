@@ -1,0 +1,22 @@
+{
+  "name": "SimpleCDZ Oracle Mobile",
+  "short_name": "SimpleCDZ",
+  "description": "Мобильный решебник ЦДЗ МЭШ - Оракул Знаний",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0f17",
+  "theme_color": "#0d0f17",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

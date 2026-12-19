@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>SimpleCDZ Autopilot - Полный Авто-Решебник МЭШ</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0d111a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <style>
+        :root {
+            --bg-main: #0b0d14;
+            --bg-card: rgba(22, 27, 46, 0.85);
+            --bg-input: #0f1422;
+            --accent-green: #10b981;
+            --accent-cyan: #38bdf8;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --text-title: #ffffff;
+            --text-body: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            min-height: 100vh;
+            padding: 16px 16px 80px 16px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* HEADER */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 4px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, #10b981, #8b5cf6);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 20px; font-weight: 800; color: #fff;
+        }
+
+        .logo-text p {
+            font-size: 11px; color: var(--accent-cyan); font-weight: 700; text-transform: uppercase;
+        }
+
+        /* AUTOPILOT TOGGLE CARD */
+        .autopilot-card {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(15, 20, 34, 0.9));
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .ap-info h2 {
+            font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 4px;
+        }
+
+        .ap-info p {
+            font-size: 12px; color: var(--text-muted);
+        }
+
+        /* SWITCH TOGGLE */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute; cursor: pointer; inset: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute; content: ""; height: 26px; width: 26px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-green); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card-title {
+            font-size: 15px; font-weight: 700; color: #fff;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 10px; }
+
+        .input-ctrl {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            color: #fff; font-size: 14px;
+            outline: none;
+        }
+
+        .input-ctrl:focus { border-color: var(--accent-cyan); }
+
+        .btn-main {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-green), #059669);
+            border: none; color: #fff;
+            padding: 15px; border-radius: 14px;
+            font-size: 15px; font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-main:active { transform: scale(0.98); }
+
+        /* SETTINGS GRID */
+        .grid-2 {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+        }
+
+        .select-ctrl {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            color: #fff; font-size: 13px;
+            outline: none;
+        }
+
+        /* LOGS FEED */
+        .logs-box {
+            display: flex; flex-direction: column; gap: 8px;
+            max-height: 280px; overflow-y: auto;
+        }
+
+        .log-item {
+            background: rgba(15, 20, 34, 0.7);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .log-item.success { border-left-color: var(--accent-green); }
+        .log-item.warning { border-left-color: var(--accent-orange); }
+        .log-item.error { border-left-color: #ef4444; }
+
+        .log-time {
+            font-size: 10px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px;
+        }
+
+        .tab-bar {
+            display: flex; gap: 8px; background: rgba(255,255,255,0.05); padding: 4px; border-radius: 14px;
+        }
+
+        .tab-btn {
+            flex: 1; padding: 10px; border: none; background: transparent;
+            color: var(--text-muted); font-weight: 700; font-size: 13px; border-radius: 10px; cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-card); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- HEADER -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <div class="logo-text">
+                    <h1>SimpleCDZ</h1>
+                    <p>Autopilot Core 24/7</p>
+                </div>
+            </div>
+            <span style="font-size: 11px; background: rgba(139,92,246,0.2); color: var(--accent-purple); padding: 4px 10px; border-radius: 12px; font-weight: 700;">
+                ВХОД НА 30 ДНЕЙ
+            </span>
+        </header>
+
+        <!-- AUTOPILOT TOGGLE CARD -->
+        <div class="autopilot-card">
+            <div class="ap-info">
+                <h2 id="apStatusTitle">АВТОПИЛОТ ВКЛЮЧЕН</h2>
+                <p id="apStatusSub">Авто-сканирование и авто-решение ЦДЗ</p>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="apToggle" checked onchange="toggleAutopilot()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- NAVIGATION TABS -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('autopilot')">🤖 Автопилот</button>
+            <button class="tab-btn" onclick="switchTab('manual')">🎯 Ручной Тест</button>
+        </div>
+
+        <!-- TAB 1: AUTOPILOT CONFIG -->
+        <div id="tabAutopilot" class="form-group">
+            
+            <!-- AUTH CARD -->
+            <div class="card">
+                <div class="card-title">
+                    <span>🔑 Сессия Авторизации МЭШ</span>
+                    <span style="font-size: 11px; color: var(--accent-green); font-weight: 700;">Хранится 30 дней</span>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted);">Вставь Bearer-токен 1 раз — автопилот будет сам решать все тесты за тебя цельный месяц!</p>
+                <input type="text" id="tokenInput" class="input-ctrl" placeholder="Вставь Bearer Токен МЭШ" />
+                <button class="btn-main" onclick="saveSettings()">Сохранить Токен и Запустить</button>
+            </div>
+
+            <!-- SETTINGS CARD -->
+            <div class="card">
+                <div class="card-title">⚡ Настройки Имитации Человека</div>
+                
+                <div class="grid-2">
+                    <div>
+                        <label style="font-size: 11px; color: var(--text-muted);">Время на вопрос (мин/макс):</label>
+                        <select id="timeRangeSelect" class="select-ctrl" onchange="saveSettings()">
+                            <option value="15-35">⚡ Быстро (15-35 сек)</option>
+                            <option value="30-60" selected>👤 Человек (30-60 сек)</option>
+                            <option value="60-120">🐢 Бесшумно (1-2 мин)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 11px; color: var(--text-muted);">Желаемая Оценка:</label>
+                        <select id="gradeSelect" class="select-ctrl" onchange="saveSettings()">
+                            <option value="5" selected>🏆 "5" (100% Идеально)</option>
+                            <option value="4">👍 "4" (С 1 ошибкой)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 11px; color: var(--text-muted);">Частота проверки новых ДЗ:</label>
+                    <select id="intervalSelect" class="select-ctrl" onchange="saveSettings()">
+                        <option value="3">Каждые 3 минуты</option>
+                        <option value="5" selected>Каждые 5 минут</option>
+                        <option value="15">Каждые 15 минут</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- LIVE LOGS CARD -->
+            <div class="card">
+                <div class="card-title">
+                    <span>📜 Живой Журнал Событий</span>
+                    <span style="font-size: 11px; color: var(--accent-cyan); cursor: pointer;" onclick="loadStatus()">🔄 Обновить</span>
+                </div>
+                <div class="logs-box" id="logsContainer">
+                    <!-- Записи логов -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB 2: MANUAL TEST (LEGACY) -->
+        <div id="tabManual" class="form-group hidden">
+            <div class="card">
+                <div class="card-title">�� Быстрый Решебник по ссылке</div>
+                <input type="text" id="manualUrl" class="input-ctrl" placeholder="Вставь ссылку на тест или ID" />
+                <button class="btn-main" onclick="solveManual()">Извлечь и Решить</button>
+            </div>
+            <div id="manualResults"></div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentConfig = {};
+
+        async function loadStatus() {
+            try {
+                const res = await fetch('/api/autopilot/status');
+                const data = await res.json();
+                
+                currentConfig = data.config || {};
+                document.getElementById('apToggle').checked = currentConfig.enabled;
+                document.getElementById('tokenInput').value = currentConfig.token || '';
+                
+                updateStatusUi(currentConfig.enabled);
+                renderLogs(data.logs || []);
+
+            } catch (e) {
+                console.error('Ошибка загрузки статуса:', e);
+            }
+        }
+
+        function updateStatusUi(enabled) {
+            const title = document.getElementById('apStatusTitle');
+            const sub = document.getElementById('apStatusSub');
+            if (enabled) {
+                title.innerText = "АВТОПИЛОТ ВКЛЮЧЕН 🟢";
+                sub.innerText = "Автоматический поиск и авто-решение ЦДЗ МЭШ 24/7";
+            } else {
+                title.innerText = "АВТОПИЛОТ ВЫКЛЮЧЕН 🔴";
+                sub.innerText = "Автономная система приостановлена";
+            }
+        }
+
+        async function toggleAutopilot() {
+            const enabled = document.getElementById('apToggle').checked;
+            updateStatusUi(enabled);
+            await fetch('/api/autopilot/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ enabled })
+            });
+            loadStatus();
+        }
+
+        async function saveSettings() {
+            const token = document.getElementById('tokenInput').value.trim();
+            const timeRange = document.getElementById('timeRangeSelect').value.split('-');
+            const grade = document.getElementById('gradeSelect').value;
+            const interval = parseInt(document.getElementById('intervalSelect').value);
+
+            const payload = {
+                token: token,
+                minTimePerQuestionSec: parseInt(timeRange[0]),
+                maxTimePerQuestionSec: parseInt(timeRange[1]),
+                targetGrade: grade,
+                checkIntervalMinutes: interval
+            };
+
+            await fetch('/api/autopilot/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            alert('✅ Настройки Автопилота сохранены! Система работает в автономном режиме.');
+            loadStatus();
+        }
+
+        function renderLogs(logs) {
+            const container = document.getElementById('logsContainer');
+            container.innerHTML = '';
+            
+            if (logs.length === 0) {
+                container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); text-align: center;">Журнал автопилота пуст. Ожидание событий...</div>';
+                return;
+            }
+
+            logs.forEach(log => {
+                const item = document.createElement('div');
+                item.className = `log-item ${log.type || 'info'}`;
+                item.innerHTML = `
+                    <div class="log-time">${log.date} ${log.time}</div>
+                    <div>${log.text}</div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function switchTab(tab) {
+            const btnAp = document.querySelectorAll('.tab-btn')[0];
+            const btnMan = document.querySelectorAll('.tab-btn')[1];
+            const tabAp = document.getElementById('tabAutopilot');
+            const tabMan = document.getElementById('tabManual');
+
+            if (tab === 'autopilot') {
+                btnAp.classList.add('active'); btnMan.classList.remove('active');
+                tabAp.classList.remove('hidden'); tabMan.classList.add('hidden');
+            } else {
+                btnMan.classList.add('active'); btnAp.classList.remove('active');
+                tabMan.classList.remove('hidden'); tabAp.classList.add('hidden');
+            }
+        }
+
+        // Авто-обновление логов каждые 10 секунд
+        setInterval(loadStatus, 10000);
+        loadStatus();
+    </script>
+</body>
+</html>

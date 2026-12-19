@@ -1,0 +1,6 @@
+*.apk
+node_modules/
+autopilot_config.json
+autopilot_logs.json
+.DS_Store
+*.log

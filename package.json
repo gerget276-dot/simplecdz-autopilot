@@ -1,0 +1,20 @@
+{
+  "name": "simplecdz-autopilot",
+  "version": "3.0.0",
+  "description": "SimpleCDZ Autopilot Core - Автоматический решебник ЦДЗ МЭШ 24/7",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "simplecdz",
+    "mesh",
+    "autopilot",
+    "solver"
+  ],
+  "author": "gerget276-dot",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
