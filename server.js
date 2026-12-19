@@ -71,6 +71,52 @@ const LOCAL_IP = getLocalIP();
 // --- АВТОПИЛОТ ДВИЖОК: АВТОНОМНЫЙ ЦИКЛ ПРОВЕРКИ И РЕШЕНИЯ ---
 let isCheckRunning = false;
 
+// --- АВТОПИЛОТ ДВИЖОК: АВТОНОМНЫЙ ЦИКЛ ПРОВЕРКИ И РЕШЕНИЯ ---
+let isCheckRunning = false;
+
+// Вспомогательный глубокий сборщик ID тестов из любых ответов МЭШ
+function extractTestsFromAnyPayload(data, foundMap) {
+    if (!data) return;
+    const items = Array.isArray(data) ? data : (data.homeworks || data.items || data.payload || data.tasks || [data]);
+
+    function scanObj(obj) {
+        if (!obj || typeof obj !== 'object') return;
+
+        // Поиск прямых ключей с ID теста или материала
+        const specId = obj.test_spec_id || obj.test_id || obj.execution_id || obj.spec_id || obj.material_id;
+        const type = String(obj.type || obj.material_type || obj.kind || '').toLowerCase();
+
+        if (specId && (type.includes('test') || type.includes('quiz') || type.includes('spec') || !type)) {
+            const cleanId = String(specId);
+            if (!foundMap.has(cleanId)) {
+                foundMap.set(cleanId, {
+                    id: cleanId,
+                    title: obj.title || obj.subject_name || obj.name || `Тест #${cleanId}`
+                });
+            }
+        }
+
+        // Поиск ссылок с ID теста
+        const link = obj.link || obj.url || obj.material_action || '';
+        if (typeof link === 'string') {
+            const m = link.match(/(?:specifications|execution|quiz|test_tasks)\/(\d+)/i);
+            if (m && !foundMap.has(m[1])) {
+                foundMap.set(m[1], {
+                    id: m[1],
+                    title: obj.title || obj.subject_name || `Тест #${m[1]}`
+                });
+            }
+        }
+
+        // Рекурсивный обход вложенных объектов и массивов
+        for (const k in obj) {
+            if (typeof obj[k] === 'object') scanObj(obj[k]);
+        }
+    }
+
+    items.forEach(scanObj);
+}
+
 async function runAutopilotCheck() {
     if (!autopilotConfig.enabled) return;
     if (!autopilotConfig.token) {
@@ -84,43 +130,41 @@ async function runAutopilotCheck() {
     saveConfig();
 
     try {
-        addLog('🔎 Сканирование дневника МЭШ на новые ЦДЗ...', 'info');
+        addLog('🔎 Сканирование всех подразделений МЭШ на активные ЦДЗ...', 'info');
 
-        // Запрос списка невыполненных тестов из МЭШ
         const headers = {
             'Authorization': `Bearer ${autopilotConfig.token}`,
+            'auth-token': autopilotConfig.token,
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/122.0.0.0 Safari/537.36',
             'Accept': 'application/json'
         };
 
-        // Запрос активных ДЗ
-        const hwUrl = 'https://uchebnik.mos.ru/api/composer/v1/user_homeworks?status=active';
-        let newTestsFound = [];
+        const foundTestsMap = new Map();
+        const endpoints = [
+            'https://uchebnik.mos.ru/api/composer/v1/user_homeworks?status=active',
+            'https://uchebnik.mos.ru/api/composer/v1/user_homeworks?status=opened',
+            'https://uchebnik.mos.ru/api/composer/v1/user_homeworks?status=new',
+            'https://uchebnik.mos.ru/api/composer/v1/user_homeworks',
+            'https://dnevnik.mos.ru/core/api/student_homeworks',
+            'https://school.mos.ru/api/family/web/v1/homeworks'
+        ];
 
-        try {
-            const resp = await fetch(hwUrl, { headers });
-            if (resp.ok) {
-                const hwData = await resp.json();
-                const items = hwData.homeworks || hwData.items || [];
-                
-                for (const item of items) {
-                    if (item.test_spec_id || item.test_id || item.execution_id) {
-                        const testId = String(item.test_spec_id || item.test_id || item.execution_id);
-                        newTestsFound.push({
-                            id: testId,
-                            title: item.subject_name || item.title || `Тест #${testId}`
-                        });
-                    }
+        for (const url of endpoints) {
+            try {
+                const resp = await fetch(url, { headers });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    extractTestsFromAnyPayload(data, foundTestsMap);
                 }
-            }
-        } catch (e) {
-            // Фолбэк на эмулятор если МЭШ API вернёт 401/ошибку
+            } catch (e) {}
         }
 
+        const newTestsFound = Array.from(foundTestsMap.values());
+
         if (newTestsFound.length === 0) {
-            addLog('✅ Активных нерешённых ЦДЗ не обнаружено. Ожидание следующего цикла...', 'info');
+            addLog('ℹ️ Поиск по 6 эндпоинтам МЭШ не вернул активных тестов. Проверь токен или вставь ссылку вручную.', 'info');
         } else {
-            addLog(`⚡ ОБНАРУЖЕНО НОВЫХ ЦДЗ: ${newTestsFound.length}! Запуск авто-решения...`, 'success');
+            addLog(`⚡ ОБНАРУЖЕНО ЦДЗ ТЕСТОВ: ${newTestsFound.length}! Начинаем авто-выполнение...`, 'success');
 
             for (const test of newTestsFound) {
                 await processAutopilotTest(test.id, test.title);
@@ -128,7 +172,7 @@ async function runAutopilotCheck() {
         }
 
     } catch (err) {
-        addLog(`Сбой в цикле автопилота: ${err.message}`, 'error');
+        addLog(`Сбой сканера: ${err.message}`, 'error');
     } finally {
         isCheckRunning = false;
     }
