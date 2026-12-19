@@ -370,6 +370,15 @@ function parseMeshQuestions(rawData) {
     return questions;
 }
 
+// Self-ping to keep free cloud host awake 24/7 (Render / Replit)
+const selfUrl = process.env.RENDER_EXTERNAL_URL || process.env.SELF_URL;
+if (selfUrl) {
+    setInterval(() => {
+        fetch(`${selfUrl}/api/info`).catch(() => {});
+    }, 8 * 60 * 1000); // Пинг каждые 8 минут
+    console.log(`[АВТОПИЛОТ] Активирован 24/7 Self-Ping для: ${selfUrl}`);
+}
+
 server.listen(PORT, '0.0.0.0', () => {
     console.log('\n==================================================');
     console.log('⚡ SIMPLECDZ AUTOPILOT CORE v3.0 АКТИВИРОВАН! ⚡');
